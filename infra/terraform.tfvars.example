@@ -1,0 +1,9 @@
+aws_region    = "us-east-1"
+project_name  = "order-service-demo"
+github_org    = "your-github-username"
+github_repo   = "aws-github-s3-lamda-ec2"
+github_branch = "main"
+
+# Optional: existing EC2 key pair for SSH access
+# key_pair_name    = "my-keypair"
+# ssh_ingress_cidr = "203.0.113.4/32"

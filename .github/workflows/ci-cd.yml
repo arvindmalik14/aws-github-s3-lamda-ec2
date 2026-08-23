@@ -1,0 +1,54 @@
+name: order-service CI/CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write   # required for OIDC federation with AWS
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  S3_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+  DEPLOY_KEY: deployments/order-service.zip
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test with Maven
+        working-directory: order-service
+        run: mvn -B clean package
+
+      - name: Assemble CodeDeploy bundle
+        run: |
+          mkdir -p bundle/scripts
+          cp order-service/target/order-service.jar bundle/order-service.jar
+          cp codedeploy/appspec.yml bundle/appspec.yml
+          cp codedeploy/scripts/*.sh bundle/scripts/
+          cd bundle && zip -r ../order-service.zip .
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload versioned artifact to S3
+        run: |
+          aws s3 cp order-service.zip "s3://${S3_BUCKET}/${DEPLOY_KEY}"
+
+      - name: Deployment summary
+        run: |
+          echo "Uploaded s3://${S3_BUCKET}/${DEPLOY_KEY} — S3 ObjectCreated will trigger the deploy Lambda." >> "$GITHUB_STEP_SUMMARY"

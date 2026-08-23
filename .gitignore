@@ -1,0 +1,15 @@
+target/
+bundle/
+order-service.zip
+*.class
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+
+.idea/
+.vscode/
+*.iml
