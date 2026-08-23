@@ -150,9 +150,18 @@ resource "aws_iam_role" "ec2_instance" {
   assume_role_policy = data.aws_iam_policy_document.ec2_trust.json
 }
 
-resource "aws_iam_role_policy_attachment" "ec2_codedeploy" {
-  role       = aws_iam_role.ec2_instance.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2RoleforAWSCodeDeploy"
+data "aws_iam_policy_document" "ec2_codedeploy" {
+  statement {
+    effect    = "Allow"
+    actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:ListBucket"]
+    resources = [aws_s3_bucket.artifacts.arn, "${aws_s3_bucket.artifacts.arn}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "ec2_codedeploy" {
+  name   = "${var.project_name}-ec2-codedeploy"
+  role   = aws_iam_role.ec2_instance.id
+  policy = data.aws_iam_policy_document.ec2_codedeploy.json
 }
 
 resource "aws_iam_role_policy_attachment" "ec2_cloudwatch_agent" {

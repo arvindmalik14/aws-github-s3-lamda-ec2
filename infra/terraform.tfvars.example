@@ -1,4 +1,5 @@
-aws_region    = "us-east-1"
+aws_region    = "ap-south-1"
+aws_profile   = "cicd"
 project_name  = "order-service-demo"
 github_org    = "your-github-username"
 github_repo   = "aws-github-s3-lamda-ec2"

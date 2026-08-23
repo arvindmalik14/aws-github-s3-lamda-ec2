@@ -1,7 +1,13 @@
 variable "aws_region" {
   description = "AWS region for all resources"
   type        = string
-  default     = "us-east-1"
+  default     = "ap-south-1"
+}
+
+variable "aws_profile" {
+  description = "Named AWS CLI profile Terraform should use (leave null to use env vars/default profile)"
+  type        = string
+  default     = null
 }
 
 variable "project_name" {

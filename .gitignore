@@ -2,11 +2,12 @@ target/
 bundle/
 order-service.zip
 *.class
+dependency-reduced-pom.xml
 
 .terraform/
 *.tfstate
 *.tfstate.*
-*.tfplan
+tfplan*
 crash.log
 terraform.tfvars
 
